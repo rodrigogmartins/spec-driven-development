@@ -1,17 +1,5 @@
 # Runbook da apresentação — Spec-Driven Development
 
-
-## Arco da apresentação
-
-| # | Cenário | Mostra | Domínio | Toca código? |
-|---|---------|--------|---------|--------------|
-| 1 | Criar uma spec nova | `/create-spec` → aprovar → `/implement-spec` | **novo**: parcelamento | sim (gerado) |
-| 2 | Editar uma spec existente | iterar no markdown **antes** do código | parcelamento (draft) | não |
-| 3 | Lidar com um bug | `/report-bug` → triar (spec vs código) → corrigir | cashback | sim |
-| 4 | Alterar uma regra já implementada | editar `RN-xx` → `/implement-spec` re-deriva | cashback | sim |
-
----
-
 ## Preparação
 
 ```bash
