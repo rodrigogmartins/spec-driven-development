@@ -1,0 +1,5 @@
+{
+  "//": "Regras puramente cosméticas desabilitadas para não consumir tokens/turnos com correções estéticas a cada edição de .md. MD060 = alinhamento de pipes de tabela. MD013 = comprimento de linha. MD040/MD032 (linguagem em code fence, linhas em branco ao redor de listas) permanecem ativos — são baratos e afetam legibilidade/renderização.",
+  "MD060": false,
+  "MD013": false
+}
