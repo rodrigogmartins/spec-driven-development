@@ -1,11 +1,5 @@
 # Runbook da apresentação — Spec-Driven Development
 
-Roteiro fechado para demonstrar a POC ao vivo. Quatro cenários, na ordem sugerida. Cada um
-tem: **fala de abertura**, **passo a passo copiável**, **resultado esperado** e **como
-restaurar** o repositório depois.
-
-> A ideia central a repetir em toda demo: **a spec é a fonte de verdade; o código é derivado.**
-> Nunca editamos o "quê" no código — editamos na spec e re-derivamos.
 
 ## Arco da apresentação
 
@@ -16,13 +10,9 @@ restaurar** o repositório depois.
 | 3 | Lidar com um bug | `/report-bug` → triar (spec vs código) → corrigir | cashback | sim |
 | 4 | Alterar uma regra já implementada | editar `RN-xx` → `/implement-spec` re-deriva | cashback | sim |
 
-Arco narrativo: **1→2** nasce um domínio novo (barato, tudo em markdown até aprovar);
-**3→4** evoluímos um domínio já em produção de duas formas — um **defeito** (reativo) e uma
-**mudança de negócio planejada** (proativa).
-
 ---
 
-## Preparação (antes de subir ao palco)
+## Preparação
 
 ```bash
 cd /Users/maxter/repos/poc-spec-dd
@@ -55,10 +45,6 @@ go run .        # ouve em :8080
 
 **Objetivo:** mostrar que uma funcionalidade nasce como **spec**, não como código. A IA
 entrevista, escreve a spec em EARS, e só depois gera código + testes + doc rastreáveis.
-
-**Fala de abertura:**
-> "Vamos criar uma funcionalidade nova: simular o parcelamento de uma fatura. Repare que eu
-> não vou escrever código — vou descrever o negócio, e a spec vira o contrato."
 
 ### Passo 1 — Gerar a spec
 
@@ -131,10 +117,6 @@ parcelamento em `docs/`, e o wiring adicionado em `main.go`.
 **Objetivo:** mostrar que **mudar de ideia é barato** enquanto está na spec. Refinar uma regra
 antes de aprovar é editar markdown — zero retrabalho de código.
 
-**Fala de abertura:**
-> "O negócio reviu e pediu um ajuste antes de aprovar. Como ainda estamos na spec, isso é só
-> editar texto — nenhum código foi gerado ainda."
-
 ### Passo 1 — Refinar uma regra
 
 Peça ao Claude Code (ou edite a spec direto):
@@ -164,10 +146,6 @@ com R$ 100,00.
 
 **Objetivo:** mostrar como um defeito é tratado sob SDD. A pergunta não é "onde está o bug no
 código?", e sim **"quem está errado, o código ou a spec?"** (princípio 4: _a spec ganha_).
-
-**Fala de abertura:**
-> "Chegou um relato de produção: um cliente mandou uma categoria válida e tomou erro. Sob SDD,
-> a primeira coisa não é abrir o código — é perguntar se a spec sequer previu esse caso."
 
 ### Passo 1 — Ver o bug ao vivo (API precisa estar rodando)
 
@@ -218,10 +196,6 @@ curl -s localhost:8080/api/v1/cashback -H 'Content-Type: application/json' \
 
 Ao fim, `Status: fixed` no arquivo do bug, com rastreabilidade preenchida.
 
-**Fala de fechamento:**
-> "O 'bug' não estava no código — estava na spec incompleta. Consertar só o código teria
-> deixado a próxima pessoa cair no mesmo buraco. Agora a regra é explícita e tem teste."
-
 **Restaurar:** `git checkout . && git clean -fd` **ou**, sem git: apague
 `specs/bugs/BUG-001-*.spec.md`, reverta a `RN-06` na spec de cashback, e desfaça a
 normalização + o teste em `internal/features/cashback/`.
@@ -232,10 +206,6 @@ normalização + o teste em `internal/features/cashback/`.
 
 **Objetivo:** mostrar a evolução **planejada** (não um defeito) de algo em produção. O negócio
 muda um parâmetro; a spec é o ponto de entrada; código, testes e doc são re-derivados.
-
-**Fala de abertura:**
-> "Agora não é um bug — é o negócio decidindo mudar uma regra: o teto mensal de cashback sobe
-> de R$ 100 para R$ 150. Onde eu mexo primeiro? Na spec, sempre."
 
 ### Passo 1 — Alterar a regra na spec
 
@@ -267,33 +237,5 @@ curl -s localhost:8080/api/v1/cashback -H 'Content-Type: application/json' \
 # → cashbackAmount 10  (restavam R$ 10 até o novo teto de R$ 150)
 ```
 
-**Fala de fechamento:**
-> "Uma mudança de número de negócio entrou por um lugar só — a spec — e propagou de forma
-> rastreável para código, teste e doc. Sem caça a constantes espalhadas."
-
-> **Variante mais rica (se sobrar tempo):** adicionar um tier novo `platinum` (2,5×) à `RN-03`.
-> Toca enum, mapa de multiplicadores, validação, glossário, doc e testes — mostra o alcance da
-> rastreabilidade num escopo maior.
-
 **Restaurar:** `git checkout . && git clean -fd` **ou**, sem git: reverta a `RN-05` (e o
 glossário) na spec, `monthlyCashbackCap` em `handler.go`, e os testes/doc alterados.
-
----
-
-## Colinha de tempos
-
-| Demo | Duração alvo | Depende de |
-|------|--------------|------------|
-| 1 — criar spec | 4–6 min | — |
-| 2 — editar spec | 2–3 min | Demo 1 |
-| 3 — bug | 4–5 min | API rodando |
-| 4 — alterar regra | 3–4 min | API rodando |
-
-## Se algo der errado ao vivo
-
-- **Skill não aparece / nome errado:** digite `/` e confira a lista; nomes são
-  `create-spec`, `implement-spec`, `report-bug`.
-- **`go run .` na porta ocupada:** `lsof -ti:8080 | xargs kill` e suba de novo.
-- **Geração divergiu do roteiro:** é esperado — a IA não é determinística. Foque na
-  *mecânica* (spec → derivação → rastreabilidade), não em bater valores exatos.
-- **Reset rápido:** `git checkout . && git clean -fd` (se rodou o `git init` da preparação).
