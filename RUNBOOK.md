@@ -113,6 +113,10 @@ parcelamento em `docs/`, e o wiring adicionado em `main.go`.
 
 > **Pré-requisito:** rode o Demo 1 primeiro (usamos a spec de parcelamento). Se for
 > apresentar isolado, gere antes um draft com o Passo 1 do Demo 1.
+>
+> **Onde encaixa:** este demo vive **entre criar e aprovar** o Demo 1 — ou seja, edite o
+> `draft` (Passo 1 do Demo 1) → **refine aqui** → só então aprove e rode `/implement-spec`.
+> Enquanto é `draft`, mudar de ideia é só markdown.
 
 **Objetivo:** mostrar que **mudar de ideia é barato** enquanto está na spec. Refinar uma regra
 antes de aprovar é editar markdown — zero retrabalho de código.
@@ -207,15 +211,27 @@ normalização + o teste em `internal/features/cashback/`.
 **Objetivo:** mostrar a evolução **planejada** (não um defeito) de algo em produção. O negócio
 muda um parâmetro; a spec é o ponto de entrada; código, testes e doc são re-derivados.
 
-### Passo 1 — Alterar a regra na spec
+> Curls de apoio (antes/depois, feliz/triste) prontos em [DEMO-CURLS.md](DEMO-CURLS.md), seção 2.
 
-```text
-Na spec specs/features/calculo-cashback.spec.md, a RN-05 muda: o teto mensal de cashback passa
-de R$ 100,00 para R$ 150,00. Atualize a regra, os casos de uso (CAU-07, CAU-08) e o glossário
-(termo "Teto mensal de cashback"). Depois re-implemente a partir da spec.
+### Passo 0 — Mostrar a versão inicial (antes)
+
+```bash
+curl -s localhost:8080/api/v1/cashback -H 'Content-Type: application/json' \
+  -d '{"purchaseAmount":100,"category":"supermercado","tier":"black"}'
+# → cashbackAmount 6  (supermercado 3% × black 2x = 6%)
 ```
 
-Ou, explicitamente pela skill, após editar a `RN-05`:
+### Passo 1 — Alterar a regra na spec
+
+O negócio decidiu: **supermercado passa de 3% para 4%**.
+
+```text
+Na spec specs/features/calculo-cashback.spec.md, a RN-02 muda: o percentual base de
+supermercado passa de 3% para 4%. Atualize a regra, a tabela de percentual efetivo (RN-05) e
+os casos de uso afetados. Depois re-implemente a partir da spec.
+```
+
+Depois de editar a `RN-02`, rode a skill:
 
 ```text
 /implement-spec specs/features/calculo-cashback.spec.md
@@ -225,17 +241,34 @@ Ou, explicitamente pela skill, após editar a `RN-05`:
 
 A partir da spec alterada, a re-implementação ajusta:
 
-- o parâmetro no código (`monthlyCashbackCap` em
+- o parâmetro no código (`categoryRates["supermercado"]` em
   [cashback/handler.go](internal/features/cashback/handler.go));
-- os testes cujos valores esperados dependiam do teto (os `CAU` de teto mensal);
-- a doc do domínio ([docs/cashback.md](docs/cashback.md)) e o glossário.
+- o teste cujo valor esperado dependia da taxa (o `CAU` de supermercado);
+- a doc do domínio ([docs/cashback.md](docs/cashback.md)).
+
+Reinicie a API (`Ctrl+C` no servidor + `go run .`) e rode o **mesmo** request:
 
 ```bash
 go test ./internal/features/cashback/...
+# FELIZ (depois): o número muda na frente da plateia
 curl -s localhost:8080/api/v1/cashback -H 'Content-Type: application/json' \
-  -d '{"purchaseAmount":1000,"category":"supermercado","tier":"gold","accumulatedCashback":140}'
-# → cashbackAmount 10  (restavam R$ 10 até o novo teto de R$ 150)
+  -d '{"purchaseAmount":100,"category":"supermercado","tier":"black"}'
+# → cashbackAmount 8  (supermercado 4% × black 2x = 8%)
+
+# TRISTE (não muda): validação de contrato segue firme
+curl -s -i localhost:8080/api/v1/cashback -H 'Content-Type: application/json' \
+  -d '{"purchaseAmount":100,"category":"joalheria","tier":"black"}' | head -1
+# → HTTP/1.1 400 Bad Request
 ```
 
-**Restaurar:** `git checkout . && git clean -fd` **ou**, sem git: reverta a `RN-05` (e o
-glossário) na spec, `monthlyCashbackCap` em `handler.go`, e os testes/doc alterados.
+> **Ensaiado e validado:** o mesmo request sai de `R$ 6` para `R$ 8`; `combustivel` e as demais
+> categorias não mudam; a validação de categoria inválida continua retornando 400.
+
+**Restaurar (voltar ao 3% para reapresentar):**
+
+```bash
+git checkout 02bee18 -- internal/features/cashback specs/features/calculo-cashback.spec.md docs/cashback.md
+```
+
+Isso reverte só o cashback ao estado inicial, preservando as demais features. (Ou
+`git checkout . && git clean -fd` para voltar tudo ao baseline.)
