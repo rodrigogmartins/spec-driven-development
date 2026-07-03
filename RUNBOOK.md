@@ -3,8 +3,6 @@
 ## Preparação
 
 ```bash
-cd /Users/maxter/repos/poc-spec-dd
-
 # 1. Tudo compila e passa (estado limpo)
 go build ./...
 go test ./...
